@@ -14,8 +14,61 @@ doesn't exist yet. See [DESIGN.md](DESIGN.md) and the upstream seam issue:
 https://github.com/NousResearch/hermes-agent/issues/166792
 
 Until the seam lands, the working feature lives on the `music-youtube`
-branch of https://github.com/redivonaut/hermes-agent (install by checking
-out that branch in a Hermes git install).
+branch of https://github.com/redivonaut/hermes-agent — see
+[Installation](#installation) for how to run it today.
+
+## Installation
+
+### Current: run the fork branch
+
+This is for git-based Hermes installs (the Desktop/managed install follows
+catalog listing once the seam exists):
+
+```
+git remote add fork https://github.com/redivonaut/hermes-agent.git   # skip if present
+git fetch fork music-youtube
+git checkout music-youtube
+hermes gateway restart
+```
+
+Fresh clone instead:
+
+```
+git clone https://github.com/redivonaut/hermes-agent.git
+cd hermes-agent && git checkout music-youtube
+```
+
+Then join a voice channel in Discord and run `/music panel` (or
+`/music <link>` — the bot joins your channel and starts playing).
+
+### Future: catalog plugin
+
+Once the seam lands and the catalog entry is merged, installation will be:
+
+```
+hermes plugins install discord-music
+```
+
+followed by a gateway restart. This repo will be rewired against the seam
+at that point; until then `register()` loads inert by design.
+
+### Requirements
+
+- Hermes Agent `>=1.0.0` with the Discord platform configured as usual
+  (the plugin adds no credentials of its own; it uses the bot you've
+  already set up).
+- **ffmpeg** reachable by the gateway (Hermes' managed installs bundle it;
+  otherwise install ffmpeg and put it on `PATH`).
+- Python dependencies declared in `pyproject.toml` with bounded versions:
+  `discord.py`, `yt-dlp`, `numpy` (on managed installs these come with the
+  Discord extra). yt-dlp extractors break periodically — keeping yt-dlp
+  updated is the fix for most "link stopped working" reports.
+- Discord permissions for the bot: **Connect**, **Speak**, **Send
+  Messages**, **Embed Links**. **Manage Channels** is optional and only
+  needed for the voice-channel now-playing status line.
+
+Your own Hermes config, profiles, and memories are untouched; music state
+lives in its own files (see [Persistence](#persistence-and-data-locations)).
 
 ## Features
 
@@ -45,20 +98,181 @@ out that branch in a Hermes git install).
   server across restarts; spoken "Now playing …" announcements and
   presence/voice-channel status follow the current track
 
+## Usage
+
+### Playing music
+
+- `/music <link>` or `/music play <link|search terms>` — appends to the
+  queue (bare text is a YouTube search; top match plays).
+- `/music next <link|terms>` / `/music playnext …` — plays **after the
+  current track**, jumping ahead of everything already queued.
+- `/music search <terms>` — lists the top matches to pick from.
+- Sources: YouTube (incl. playlists), SoundCloud tracks/sets, Bandcamp
+  track/album pages, Spotify links, and direct media-file URLs
+  (mp3/flac/opus/…). Spotify tracks/albums/playlists are mapped to
+  YouTube matches by title (oEmbed + embed metadata), so the matched
+  recording can differ from Spotify's original.
+- **Skip ≠ Play next**: Play next *adds* a track to the front of the
+  queue (current track keeps playing); Skip *ends* the current track
+  immediately and advances. Play next + Skip jumps straight to your pick.
+
+### Commands
+
+| Command | Effect |
+| --- | --- |
+| `/music panel` | Post/refresh the persistent button panel |
+| `/music queue`, `/music now` | Show queue / current track with progress |
+| `/music pause` / `/music resume` | Pause or resume playback |
+| `/music skip` | End current track, advance (works even with Loop on) |
+| `/music back` / `/music previous` | Previous track (restarts current if no history) |
+| `/music restart` | Restart current track from 0:00 |
+| `/music seek <1:30\|+10\|-10>`, `/music forward`, `/music rewind` | Seek |
+| `/music undo` | Undo the last skip (while its replacement still plays) |
+| `/music loop [track\|queue\|off]` | Loop mode (bare cycles; natural ends only) |
+| `/music shuffle` | Shuffle queued tracks |
+| `/music remove <n>`, `/music move <a> <b>` | Manage queue positions (slash-only) |
+| `/music clear` | Clear the queue (current track keeps playing) |
+| `/music volume <0-100>` | Set playback volume |
+| `/music preset [off\|bass\|night\|vocal\|studio]` | Audio preset (bare shows/cycles via panel) |
+| `/music sleep [<minutes>\|track\|off]` | Sleep timer; bare shows the timer |
+| `/music autoplay [on\|off]` (`radio` alias) | Radio: keep related tracks playing |
+| `/music duplicates [on\|off]` | Block queueing URLs already playing/queued |
+| `/music recommend [n]` | Queue up to *n* (default 5) most-played tracks not heard this session |
+| `/music lyrics [off]` | Toggle synced panel lyrics (plain-text fallback, see below) |
+| `/music stats`, `/music recent` | Listening stats / recently played |
+| `/music stop` | Stop playback and clear the queue (bot stays in VC) |
+| `/music leave` | Stop and disconnect from voice |
+
+Discord caps the native `/music` option menu at 25 choices, so
+`duplicates`, `recommend`, `stats`, and `recent` are **typed-only** — they
+work exactly as above when typed, they just don't appear in the autocomplete
+list. Everything except `remove`/`move` and `recommend` is also on the
+panel.
+
+### The panel
+
+The persistent panel has three rows — **Add** (Play link / Search / Play
+next / Queue / Volume), **Transport** (Previous / Pause–Resume toggle /
+Skip / Lyrics / Sleep), and **Seek** (−10s / +10s / Undo / More) — plus a
+**⚙️ More** button that opens a short-lived ephemeral panel (visible only
+to you, expires after ~3 minutes) with Restart, Loop / Shuffle /
+Autoplay / Preset, and Stats / Dupes / Clear / Stop / Leave, keeping the
+destructive controls away from Skip.
+
+- Under the clickable title, a monospace **radio-tuner code block** shows
+  a progress bar with a ● needle, the synced-lyrics window when enabled,
+  and a `VOL · PRESET · AUTOPLAY · LOOP · SLEEP` readout. It re-renders on
+  track changes, lyric-line changes, actions, and a periodic tick every
+  20s while playing, so the needle keeps moving.
+- The Pause button flips to Resume while paused; playback buttons disable
+  while nothing is playing; Autoplay/Dupes/Lyrics highlight green while on;
+  the Preset button names the current preset.
+- Results of button clicks are ephemeral. Panels are permanent (no expiry)
+  and survive gateway restarts; if a panel message is deleted, post a fresh
+  one with `/music panel`. After an update that changes the layout, repost
+  with `/music panel` — stale panel messages keep their old buttons until
+  their next refresh.
+
+### Synced lyrics
+
+The Lyrics button (or `/music lyrics`) toggles a synced-lyrics window in
+the panel embed instead of dumping full lyrics into the channel. Timed
+lines come from LRCLIB's synced lyrics first, then the track's timed
+captions; they load in the background when a track starts, and the current
+line is marked ▶ as playback reaches it. The setting persists per server.
+Tracks without a timed version show a short note in the panel; for those,
+`/music lyrics` falls back to printing plain lyrics (captions, then
+LRCLIB). `/music lyrics off` turns sync back off.
+
+### Presets, seeking, and latency
+
+Changing a preset (or seeking) restarts the ffmpeg producer at the current
+position — there is no live filter swap. On cached tracks this is
+near-instant; on long network streams deep into the track it can mean
+several seconds of silence while the new producer seeks (measured ~9s at
+30 minutes into a 12-hour stream). That pause is the seek, not a freeze —
+audio resumes on its own. Tracks ≤1h are downloaded to the cache in the
+background and replay from disk.
+
+### Persistence and data locations
+
+Per server, persisted under `<HERMES_HOME>/discord-music/`:
+
+- `<guild_id>.json` — queue (a track playing at save time returns to the
+  queue head after a restart), volume, loop mode, autoplay, preset,
+  synced-lyrics and duplicate-blocking settings, and listening stats.
+- `cache/` — downloaded audio (bounded: 300 MB / 150 files, LRU-evicted;
+  tracks over 1h are streamed, not cached) plus measured-loudnorm sidecars.
+
+Nothing here auto-resumes audio after a gateway restart: press Resume (or
+play something) to start again. If the last human leaves the voice channel,
+music auto-pauses and does not auto-resume.
+
+## Configuration
+
+All keys are optional and live under `discord.voice_fx` in your platform
+config:
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `discord.voice_fx.music_gain` | `0.9` | Initial playback volume (0.0–1.0); `/music volume` overrides per server |
+| `discord.voice_fx.music_cache_enabled` | `true` | Set `false` to disable the download cache entirely |
+| `discord.voice_fx.music_announce_enabled` | `true` | Set `false` to stop spoken “Now playing …” announcements |
+| `discord.voice_fx.music_display_enabled` | `true` | Set `false` to stop bot presence / voice-channel status updates (also avoids needing Manage Channels) |
+
+No API keys, tokens, or environment variables are required by the plugin
+itself — it rides on your existing Discord platform configuration and the
+instance's configured TTS provider for spoken announcements.
+
+## Troubleshooting
+
+- **No audio at all / `ffmpeg_missing`** — ffmpeg isn't reachable. Managed
+  Hermes installs bundle it; otherwise install ffmpeg and restart the
+  gateway. (`numpy_missing` is similar: install the Discord extra, e.g.
+  `hermes pm install --extra discord`, then restart.)
+- **Links suddenly fail to extract (`extract_failed`, `yt_dlp_missing`)** —
+  YouTube/SoundCloud/Bandcamp change their pages often; update yt-dlp to
+  the newest version your install allows and restart the gateway.
+- **`nothing_playing` / `not_in_voice`** — the bot joins *your* current
+  voice channel when you play something; make sure you're in a voice
+  channel first. Panel playback buttons also disable while idle, by design.
+- **Preset change / seek takes seconds of silence** — normal on long
+  streams (see [Presets, seeking, and
+  latency](#presets-seeking-and-latency)). Cached tracks restart instantly.
+- **A panel button does nothing after updating** — the old panel message
+  still has the previous layout. Post a fresh one with `/music panel`
+  (new-layout panels also fix themselves on their next refresh).
+- **No synced lyrics for a track** — that track has no timed lyrics in
+  LRCLIB or timed captions. The panel says so; `/music lyrics` prints the
+  plain-text version as a fallback.
+- **`duplicate_track` errors** — duplicate blocking is on. Turn it off with
+  `/music duplicates off` (or the Dupes toggle in More) to allow repeats.
+- **`queue_full`** — the queue holds 50 tracks (current included).
+- **Audio sounds compressed or muffled** — Discord caps bot audio at the
+  voice channel's bitrate setting; raising the channel bitrate and linking
+  high-quality sources (e.g. direct FLAC/320 kbps files) are the two
+  biggest quality levers. Presets reshape tone/loudness but can't exceed
+  the source/bitrate ceiling.
+- **Music paused when I came back** — playback auto-pauses when the last
+  human leaves the channel and deliberately does not auto-resume. Press
+  Resume.
+
 ## Disclosures
 
 What reviewers (and users) should know before installing, per catalog Rule 13:
 
 - **Network calls** to third-party services via yt-dlp (YouTube, SoundCloud,
   Bandcamp), Spotify's oEmbed/embed endpoints (track-title mapping only),
-  and LRCLIB (lyrics lookup). No credentials are sent anywhere.
+  and LRCLIB (lyrics lookup, including synced lyrics). No credentials are
+  sent anywhere.
 - **Subprocesses**: `ffmpeg` decodes audio; user-supplied URLs are passed as
   ffmpeg/yt-dlp inputs. `yt-dlp`, `discord.py`, and `numpy` are declared
   dependencies with bounded versions.
 - **Disk writes**: per-guild state JSON and a bounded audio cache (300 MB,
   LRU-evicted) under the profile home's `discord-music/` directory.
-- **Background work**: a per-guild playback supervisor, stream prefetch, and
-  cache-warming tasks while music plays.
+- **Background work**: a per-guild playback supervisor, stream prefetch,
+  cache-warming and timed-lyrics load tasks, and periodic panel refreshes
+  while music plays.
 - **No telemetry, no ads, no credential access.** Spoken announcements use
   the instance's configured TTS provider.
 
@@ -71,8 +285,31 @@ hermes plugins validate /path/to/this/repo --install-deps
 Layout:
 
 - `music_player.py` — extraction/queue/supervisor, providers, radio,
-  lyrics, cache, presets, stats
-- `music_panel.py` — persistent Discord panel view + modals
+  lyrics (plain + timed), cache, presets, stats, recommendations
+- `music_panel.py` — persistent Discord panel view, More view, modals,
+  radio-tuner embed rendering
 - `__init__.py` — plugin entry point (inert until the seam)
 - `locales/en.yaml` — plugin strings (extracted from core locales)
 - `DESIGN.md` — the upstream seam this needs, and the extraction checklist
+- `CHANGELOG.md` — notable changes per commit
+
+### Syncing from the fork
+
+The working implementation lives on the `music-youtube` branch of
+[redivonaut/hermes-agent](https://github.com/redivonaut/hermes-agent).
+To sync this repo after changes there:
+
+1. Copy `plugins/platforms/discord/music_player.py` and `music_panel.py`
+   over verbatim.
+2. Re-extract the locale subset (`gateway.music`,
+   `platform.discord.command.music`, `platform.discord.music_panel`)
+   from `locales/en.yaml` into `locales/en.yaml` here.
+3. The adapter/gateway wiring intentionally is **not** copied yet — it
+   waits on the seam (see `DESIGN.md`).
+4. Byte-compile, run `hermes plugins validate`, update `CHANGELOG.md`,
+   commit, and push.
+
+Canonical tests for the feature live in the fork at
+`tests/gateway/test_discord_music.py` (run via `scripts/run_tests.sh`;
+note the pre-existing `TestMusicCommand` fixture errors under the
+home-IO guard — handler logic there is verified by a standalone script).
