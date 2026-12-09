@@ -15,6 +15,9 @@ commit SHA, so every release below corresponds to one pinned commit.
   [redivonaut/hermes-agent](https://github.com/redivonaut/hermes-agent).
   `register()` is intentionally inert until the upstream platform
   voice-extension seam exists (see `DESIGN.md`).
+- CI workflow for PRs and `main`: byte-compile, conservative ruff checks, and
+  plugin metadata drift checks on Python 3.11 and 3.13 (local addition, not
+  synced from the fork).
 
 ### Changed (synced from the in-core implementation)
 

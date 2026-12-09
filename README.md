@@ -1,5 +1,7 @@
 # discord-music for Hermes Agent
 
+[![CI](https://github.com/redivonaut/hermes-discord-music/actions/workflows/ci.yml/badge.svg)](https://github.com/redivonaut/hermes-discord-music/actions/workflows/ci.yml)
+
 Music playback in Discord voice channels through the same bot avatar that
 talks in the channel: Hermes' spoken replies duck under the music instead of
 cutting it off.
