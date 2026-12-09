@@ -25,6 +25,9 @@ commit SHA, so every release below corresponds to one pinned commit.
   code-scanning alerts over the synced modules (local addition, not synced
   from the fork). First run on the PR branch reported zero open alerts;
   README gained the matching CodeQL status badge.
+- README polish (docs only): TL;DR quickstart + collapsible contents,
+  example session transcript, panel-at-a-glance table, mermaid playback
+  diagram, and a roadmap checklist.
 
 ### Changed (synced from the in-core implementation)
 

@@ -6,6 +6,38 @@ Music playback in Discord voice channels through the same bot avatar that
 talks in the channel: Hermes' spoken replies duck under the music instead of
 cutting it off.
 
+> [!TIP]
+> **Try it (fork branch):** join a voice channel, run `/music panel`, then
+> click **Play link** (or run `/music <link>`) — the bot joins your channel
+> and starts playing. Full steps under [Installation](#installation).
+
+<details>
+<summary><strong>Contents</strong></summary>
+
+- [Status](#status)
+- [Installation](#installation)
+  - [Current: run the fork branch](#current-run-the-fork-branch)
+  - [Future: catalog plugin](#future-catalog-plugin)
+  - [Requirements](#requirements)
+- [Features](#features)
+- [Usage](#usage)
+  - [Playing music](#playing-music)
+  - [Example session](#example-session)
+  - [Commands](#commands)
+  - [The panel](#the-panel)
+  - [How playback works](#how-playback-works)
+  - [Synced lyrics](#synced-lyrics)
+  - [Presets, seeking, and latency](#presets-seeking-and-latency)
+  - [Persistence and data locations](#persistence-and-data-locations)
+- [Configuration](#configuration)
+- [Troubleshooting](#troubleshooting)
+- [Roadmap](#roadmap)
+- [Disclosures](#disclosures)
+- [Support](#support)
+- [Development](#development)
+
+</details>
+
 ## Status
 
 **Scaffold — not yet installable from the catalog.** The playback engine and
@@ -118,6 +150,27 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
   queue (current track keeps playing); Skip *ends* the current track
   immediately and advances. Play next + Skip jumps straight to your pick.
 
+### Example session
+
+An abbreviated, illustrative session:
+
+```
+you      join a voice channel, then in any text channel:  /music panel
+Yamato   [sticky panel appears in the channel — buttons only, no chat spam]
+
+you      /music play <link or search terms>
+Yamato   (speaks) "Now playing: <track>"  +  panel reposts as newest message
+
+you      click Skip on the panel
+Yamato   [next track starts; panel reposts itself at the channel bottom]
+
+you      click Lyrics, then Pause / Resume as needed
+Yamato   [current synced lyric line highlights in the panel; progress needle moves]
+
+you      leave the voice channel (or /music panel off)
+Yamato   [panel is deleted with the voice session]
+```
+
 ### Commands
 
 | Command | Effect |
@@ -162,6 +215,13 @@ to you, expires after ~3 minutes) with Restart, Loop / Shuffle /
 Autoplay / Preset, and Stats / Dupes / Clear / Stop / Leave / Delete panel,
 keeping the destructive controls away from Skip.
 
+| Area | Buttons | Slash equivalents |
+| --- | --- | --- |
+| **Add** row | Play link, Search, Play next, Queue, Volume | `play`, `search`, `next` / `playnext`, `queue`, `volume` |
+| **Transport** row | Previous, Pause–Resume, Skip, Lyrics, Sleep | `back` / `previous`, `pause` / `resume`, `skip`, `lyrics`, `sleep` |
+| **Seek** row | −10s, +10s, Undo, More | `rewind`, `forward`, `undo`, — (opens More) |
+| **More** panel (ephemeral) | Restart, Loop, Shuffle, Autoplay, Preset, Stats, Dupes, Clear, Stop, Leave, Delete panel | `restart`, `loop`, `shuffle`, `autoplay`, `preset`, `stats`, `duplicates`, `clear`, `stop`, `leave`, `panel off` |
+
 - Under the clickable title, a monospace **radio-tuner code block** shows
   a progress bar with a ● needle, the synced-lyrics window when enabled,
   and a `VOL · PRESET · AUTOPLAY · LOOP · SLEEP` readout. It re-renders on
@@ -182,6 +242,28 @@ keeping the destructive controls away from Skip.
   removes it on demand. After an update that changes the layout, repost with
   `/music panel` — stale panel messages keep their old buttons until their
   next refresh.
+
+### How playback works
+
+```mermaid
+flowchart LR
+    U["/music command<br/>or panel click"] --> A["Discord adapter<br/>music facade"]
+    A --> P["MusicPlayer<br/>per-guild queue + supervisor"]
+    P -->|"resolve stream URL"| Y["yt-dlp<br/>YouTube / SoundCloud / Bandcamp / direct"]
+    Y --> F["ffmpeg<br/>decode · loudnorm · preset"]
+    F --> M["Voice mixer<br/>48 kHz stereo PCM"]
+    M --> VC["Discord voice channel"]
+    P -.-> ST[("per-guild state<br/>queue · volume · stats")]
+    A -.-> PJ[("panels.json<br/>sticky panel location")]
+```
+
+Nothing is downloaded to disk: yt-dlp resolves a direct stream URL, ffmpeg
+decodes it to PCM for Hermes' voice mixer — spoken replies duck under the
+music in the same channel — and per-server state stays in small JSON files
+(see [Persistence](#persistence-and-data-locations)). Timed lyrics load in
+the background per track, and panel refreshes ride the player's
+state-change hook: repost on track changes and clicks, edit-in-place on
+lyric-line and progress-tick refreshes.
 
 ### Synced lyrics
 
@@ -305,6 +387,14 @@ stream-only; no audio copies are written to disk. Rights holders: please
 contact the maintainer
 via GitHub (see [SECURITY.md](SECURITY.md)); valid concerns will be
 reviewed promptly.
+
+## Roadmap
+
+- [ ] Upstream seam lands ([NousResearch/hermes-agent#166792](https://github.com/NousResearch/hermes-agent/issues/166792))
+- [ ] Rewire `register()` against the seam: gateway command registration, voice access, persistent panel registration
+- [ ] Sync the latest fork code, refresh locales, add panel/presence screenshots
+- [ ] Submit the catalog entry pinned to an exact commit SHA
+- [ ] `hermes plugins install discord-music` becomes the documented install path
 
 ## Support
 
