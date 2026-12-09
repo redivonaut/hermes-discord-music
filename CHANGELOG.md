@@ -41,6 +41,9 @@ commit SHA, so every release below corresponds to one pinned commit.
   preset cycle, with `hifi`/`reference` aliases.
 - Producer segment restarts (seek, preset change) reuse the resolved
   stream URL instead of re-extracting via yt-dlp, shortening the gap.
+- Download cache is now **off by default** (opt in with
+  `discord.voice_fx.music_cache_enabled: true`): no audio copies are
+  written to disk unless explicitly enabled.
 
 ## [0.1.0] - 2026-12-09
 

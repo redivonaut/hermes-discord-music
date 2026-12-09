@@ -92,7 +92,8 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
   or captions, current line highlighted; `/music lyrics [off]` toggles,
   plain-text fallback when no timed version exists), `/music stats`,
   recently played
-- Download cache (bounded, LRU) for instant replays; next-track stream
+- Optional download cache (**off by default** — no audio copies are written
+  unless you opt in; bounded, LRU) for instant replays; next-track stream
   prefetch for gapless-ish transitions
 - Queue, volume, loop, autoplay/preset settings, and stats persist per
   server across restarts; spoken "Now playing …" announcements and
@@ -201,8 +202,9 @@ Per server, persisted under `<HERMES_HOME>/discord-music/`:
 - `<guild_id>.json` — queue (a track playing at save time returns to the
   queue head after a restart), volume, loop mode, autoplay, preset,
   synced-lyrics and duplicate-blocking settings, and listening stats.
-- `cache/` — downloaded audio (bounded: 300 MB / 150 files, LRU-evicted;
-  tracks over 1h are streamed, not cached) plus measured-loudnorm sidecars.
+- `cache/` — only when the cache is enabled: downloaded audio (bounded:
+  300 MB / 150 files, LRU-evicted; tracks over 1h are streamed, not cached)
+  plus measured-loudnorm sidecars.
 
 Nothing here auto-resumes audio after a gateway restart: press Resume (or
 play something) to start again. If the last human leaves the voice channel,
@@ -216,7 +218,7 @@ config:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `discord.voice_fx.music_gain` | `0.9` | Initial playback volume (0.0–1.0); `/music volume` overrides per server |
-| `discord.voice_fx.music_cache_enabled` | `true` | Set `false` to disable the download cache entirely |
+| `discord.voice_fx.music_cache_enabled` | `false` | Opt-in download cache: no audio copies are written to disk unless set `true` |
 | `discord.voice_fx.music_announce_enabled` | `true` | Set `false` to stop spoken “Now playing …” announcements |
 | `discord.voice_fx.music_display_enabled` | `true` | Set `false` to stop bot presence / voice-channel status updates (also avoids needing Manage Channels) |
 
@@ -268,8 +270,10 @@ What reviewers (and users) should know before installing, per catalog Rule 13:
 - **Subprocesses**: `ffmpeg` decodes audio; user-supplied URLs are passed as
   ffmpeg/yt-dlp inputs. `yt-dlp`, `discord.py`, and `numpy` are declared
   dependencies with bounded versions.
-- **Disk writes**: per-guild state JSON and a bounded audio cache (300 MB,
-  LRU-evicted) under the profile home's `discord-music/` directory.
+- **Disk writes**: per-guild state JSON under the profile home's
+  `discord-music/` directory, plus — only if you opt in via
+  `music_cache_enabled: true` (off by default) — a bounded audio cache
+  (300 MB, LRU-evicted) alongside it.
 - **Background work**: a per-guild playback supervisor, stream prefetch,
   cache-warming and timed-lyrics load tasks, and periodic panel refreshes
   while music plays.
