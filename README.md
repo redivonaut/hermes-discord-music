@@ -79,7 +79,8 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
 - Persistent button panel: add (link/search/play-next/queue/volume modal),
   transport (previous/pause–resume toggle/skip/lyrics/sleep), seek
   (−10s/+10s/undo) plus an ephemeral **More** panel (restart, queue modes
-  loop/shuffle/autoplay/preset, stats/dupes/clear/stop/leave) — titles are
+  loop/shuffle/autoplay/preset, stats/dupes/clear/stop/leave/delete panel) —
+  titles are
   clickable, with a full-width artwork banner and a monospace radio-tuner
   readout (progress needle, synced lyrics, VOL/PRESET/AUTOPLAY state)
 - Seek (`1:30`, `+10`), forward/rewind, restart, sleep timer
@@ -122,6 +123,7 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
 | Command | Effect |
 | --- | --- |
 | `/music panel` | Post/refresh the persistent button panel |
+| `/music panel off` | Delete the posted panel |
 | `/music queue`, `/music now` | Show queue / current track with progress |
 | `/music pause` / `/music resume` | Pause or resume playback |
 | `/music skip` | End current track, advance (works even with Loop on) |
@@ -157,8 +159,8 @@ next / Queue / Volume), **Transport** (Previous / Pause–Resume toggle /
 Skip / Lyrics / Sleep), and **Seek** (−10s / +10s / Undo / More) — plus a
 **⚙️ More** button that opens a short-lived ephemeral panel (visible only
 to you, expires after ~3 minutes) with Restart, Loop / Shuffle /
-Autoplay / Preset, and Stats / Dupes / Clear / Stop / Leave, keeping the
-destructive controls away from Skip.
+Autoplay / Preset, and Stats / Dupes / Clear / Stop / Leave / Delete panel,
+keeping the destructive controls away from Skip.
 
 - Under the clickable title, a monospace **radio-tuner code block** shows
   a progress bar with a ● needle, the synced-lyrics window when enabled,
@@ -168,11 +170,18 @@ destructive controls away from Skip.
 - The Pause button flips to Resume while paused; playback buttons disable
   while nothing is playing; Autoplay/Dupes/Lyrics highlight green while on;
   the Preset button names the current preset.
-- Results of button clicks are ephemeral. Panels are permanent (no expiry)
-  and survive gateway restarts; if a panel message is deleted, post a fresh
-  one with `/music panel`. After an update that changes the layout, repost
-  with `/music panel` — stale panel messages keep their old buttons until
-  their next refresh.
+- Results of button clicks are ephemeral. There is one canonical panel per
+  server: posting with `/music panel` again replaces the previous one.
+  While the bot is in a voice channel it stays at the bottom of the channel —
+  a new track or a panel click reposts it as the newest message, while
+  lyric-line and progress-tick refreshes just edit it in place. The view has
+  no expiry and its location survives gateway restarts, so the next track
+  change bumps the same panel back down. It only stays sticky during a voice
+  session: leaving voice deletes the panel with the session (gateway
+  restarts keep it), and `/music panel off` or More's **Delete panel**
+  removes it on demand. After an update that changes the layout, repost with
+  `/music panel` — stale panel messages keep their old buttons until their
+  next refresh.
 
 ### Synced lyrics
 
@@ -202,6 +211,8 @@ Per server, persisted under `<HERMES_HOME>/discord-music/`:
 - `<guild_id>.json` — queue (a track playing at save time returns to the
   queue head after a restart), volume, loop mode, autoplay, preset,
   synced-lyrics and duplicate-blocking settings, and listening stats.
+- `panels.json` — the canonical panel message location per server (channel +
+  message id), so the sticky panel survives gateway restarts.
 - `cache/` — only when the cache is enabled: downloaded audio (bounded:
   300 MB / 150 files, LRU-evicted; tracks over 1h are streamed, not cached)
   plus measured-loudnorm sidecars.
@@ -302,7 +313,10 @@ hermes plugins validate /path/to/this/repo --install-deps
 Layout:
 
 - `music_player.py` — extraction/queue/supervisor, providers, radio,
-  lyrics (plain + timed), cache, presets, stats, recommendations
+  lyrics fetching, cache, presets, stats, recommendations
+- `music_lyrics.py` — pure LRC/VTT synced-lyrics parsers and the
+  synced-window lookup (split out of the player to respect the 2,000-line
+  file cap)
 - `music_panel.py` — persistent Discord panel view, More view, modals,
   radio-tuner embed rendering
 - `__init__.py` — plugin entry point (inert until the seam)
@@ -316,8 +330,9 @@ The working implementation lives on the `music-youtube` branch of
 [redivonaut/hermes-agent](https://github.com/redivonaut/hermes-agent).
 To sync this repo after changes there:
 
-1. Copy `plugins/platforms/discord/music_player.py` and `music_panel.py`
-   over verbatim.
+1. Copy `plugins/platforms/discord/music_player.py`, `music_lyrics.py`,
+   and `music_panel.py` over verbatim (the player imports its lyrics
+   parsers from the sibling module — all three must move together).
 2. Re-extract the locale subset (`gateway.music`,
    `platform.discord.command.music`, `platform.discord.music_panel`)
    from `locales/en.yaml` into `locales/en.yaml` here.

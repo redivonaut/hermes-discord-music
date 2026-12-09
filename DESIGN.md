@@ -20,6 +20,10 @@ of it added new seam surface:
   `false`): declare that default in `config_schema` (item 6).
 - Producer restarts reuse the resolved stream URL (`_stream_cache`) —
   internal to `music_player.py`, no touchpoint change.
+- The pure lyrics parsers moved to a sibling `music_lyrics.py` (2,000-line
+  file cap); the sticky panel (repost-on-track-change while in VC,
+  delete-on-leave/off) keeps its location in an adapter-side `panels.json`
+  and uses only own-message send/delete — same client-access seam as row 5.
 
 ## Touchpoint mapping (today → needed public surface)
 
@@ -39,8 +43,10 @@ of it added new seam surface:
 
 ## Extraction checklist (once the seam exists)
 
-1. `music_player.py` — move as-is; it is already adapter-duck-typed
-   (`_voice_mixers` dict + timeout hooks). Adapt those seams to the facade.
+1. `music_player.py` + `music_lyrics.py` — move as-is; the player is
+   already adapter-duck-typed (`_voice_mixers` dict + timeout hooks) and
+   imports its lyrics parsers from the sibling module. Adapt those seams
+   to the facade.
 2. `music_panel.py` — move as-is; register its view through the seam
    instead of `adapter._music_panel_view`.
 3. Gateway handler (`_handle_music_command` and friends) — move into the

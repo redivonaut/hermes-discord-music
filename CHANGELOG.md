@@ -44,6 +44,16 @@ commit SHA, so every release below corresponds to one pinned commit.
 - Download cache is now **off by default** (opt in with
   `discord.voice_fx.music_cache_enabled: true`): no audio copies are
   written to disk unless explicitly enabled.
+- Sticky panel: one canonical panel per server (reposting replaces the old
+  one). While the bot is in a voice channel, track changes and panel clicks
+  repost it as the newest message; lyric/progress refreshes edit in place.
+  Leaving voice removes the panel with the session (gateway restarts keep
+  it); `/music panel off` and a **Delete panel** button in More remove it
+  on demand.
+- Internal refactor (no behavior change): pure LRC/VTT lyrics parsers moved
+  from `music_player.py` into `music_lyrics.py` (the player is back under
+  the 2,000-line file cap), timed-lyric timestamps are cached for the
+  poll loop, and the duplicated panel ok-reply formatting is shared.
 
 ## [0.1.0] - 2026-12-09
 
