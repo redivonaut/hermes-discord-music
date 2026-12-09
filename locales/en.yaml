@@ -4,7 +4,7 @@ gateway:
     unsupported: Music playback is only available in Discord voice channels.
     usage: 'Usage: `/music <music link>` or `/music <search terms>` to play, `/music
       panel` for buttons, `/music play|next <url|terms>|search <terms>|skip|pause|resume|back|restart|seek
-      <pos|+/-secs>|forward|rewind|undo|sleep|autoplay|preset <off|bass|night|vocal>|lyrics|stats|recent|stop|queue|now|leave|loop|shuffle|remove
+      <pos|+/-secs>|forward|rewind|undo|sleep|autoplay|preset <off|bass|night|vocal|studio>|lyrics|stats|recent|stop|queue|now|leave|loop|shuffle|remove
       <n>|move <from> <to>|clear`, `/music volume <0-100>`.'
     playing: ▶️ Playing **{title}**
     queued: 'Queued #{position}: **{title}**'
@@ -120,7 +120,6 @@ gateway:
     error_bad_seek: Use `/music seek 1:30`, `/music seek +10`, or `/music seek -10`.
     error_bad_sleep: Use `/music sleep 30` (minutes), `/music sleep track`, or `/music
       sleep off`.
-    panel_sent: 🎛 Music panel posted above — use its buttons to control playback.
     panel_deleted: 🗑️ Music panel deleted. Run `/music panel` to bring it back.
     error_no_panel: There's no music panel to delete here — post one with `/music panel`
       first.
@@ -136,7 +135,7 @@ platform:
         arg_url: Music link or search terms (play/next/search), volume 0-100 (volume),
           queue position (remove), from-to positions (move), track/queue/off (loop),
           position or +/-seconds (seek), minutes/track/off (sleep), on/off (autoplay),
-          or off/bass/night/vocal (preset)
+          or off/bass/night/vocal/studio (preset)
         choice_panel: panel — open the music button panel
         choice_play: play — play a music link or search terms
         choice_search: search — list YouTube matches for search terms
@@ -152,7 +151,7 @@ platform:
         choice_undo: undo — undo the last skip
         choice_sleep: sleep — sleep timer (url = minutes, track, or off)
         choice_autoplay: autoplay — keep related music playing (url = on/off)
-        choice_preset: preset — audio preset (url = off/bass/night/vocal)
+        choice_preset: preset — audio preset (url = off/bass/night/vocal/studio)
         choice_lyrics: lyrics — show lyrics for the current track
         choice_next: next — play a link or search terms next
         choice_loop: loop — loop track/queue/off (empty cycles)

@@ -28,6 +28,19 @@ commit SHA, so every release below corresponds to one pinned commit.
 - README polish (docs only): TL;DR quickstart + collapsible contents,
   example session transcript, panel-at-a-glance table, mermaid playback
   diagram, and a roadmap checklist.
+- Documentation/code audit fixes (from a full docs-vs-code review):
+  teardown close now preserves the paused flag across graceful restarts
+  (it was reset before persist); `voice-sessions.json` added to
+  persistence and Rule 13 disclosures; restart auto-resume behavior
+  corrected (rejoin + resume at 0:00 unless paused/empty/no human);
+  typed-only vs panel verbs clarified (`recent`/`recommend` have no
+  buttons); `/music lyrics` enable-vs-toggle asymmetry, conditional radio
+  readout, bare-preset behavior, bare `/music`, the 30s forward/rewind
+  default, sleep limits, and playlist caps documented; `music_duck_gain`
+  config row; permissions completed (View Channel, Read Message History);
+  `studio` added to preset locale strings in fork + plugin and stale
+  `panel_sent` dropped from plugin locales; `requires-python` capped
+  `<3.15`.
 
 ### Changed (synced from the in-core implementation)
 
@@ -103,8 +116,9 @@ commit SHA, so every release below corresponds to one pinned commit.
   scraping) removed — track/episode links still map via oEmbed — and the
   plain-text full-lyrics dump removed (short synced panel window only;
   `/music lyrics` reports when no timed version exists).
-- Local performance pass (not synced from the fork): panel refreshes now
-  read the player snapshot once and share it across control sync, status
+- Local performance pass (originated in this repo; since ported to the fork —
+  files currently byte-identical): panel refreshes now read the player
+  snapshot once and share it across control sync, status
   lines, and the banner thumbnail (previously three reads per edit, four
   for More-view actions), and the player drops two unused lyric-parser
   imports.

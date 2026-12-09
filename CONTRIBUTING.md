@@ -47,7 +47,9 @@ under the canonical runner.)
 1. Copy `plugins/platforms/discord/music_player.py`, `music_lyrics.py`,
    `music_sources.py`, and `music_panel.py` over verbatim (all together:
    the player imports its lyrics parsers and URL normalization from the
-   sibling modules).
+   sibling modules). The fork player's `.ffmpeg_utils` ffmpeg resolution
+   and the panel's `agent.i18n` strings are core-adjacent imports the seam
+   must provide (see `DESIGN.md`); they are not shipped here.
 2. Re-extract the locale subset (`gateway.music`,
    `platform.discord.command.music`, `platform.discord.music_panel`) from
    the fork's `locales/en.yaml` into `locales/en.yaml` here.
