@@ -57,6 +57,14 @@ commit SHA, so every release below corresponds to one pinned commit.
   reconnect, rejoins, reattaches the panel to the restored state, and
   auto-resumes when the session wasn't paused and someone is in the
   channel.
+- Resume joins the voice channel when needed: the panel toggle and
+  `/music resume` join the invoker's VC (like play) instead of failing
+  with "voice mixer isn't running" when the bot has no live connection
+  (restored queue, or bot dragged into the VC by hand — the adapter also
+  adopts dragged-in bots for guilds with music state). Posting a panel
+  no longer sends a confirmation text message.
+- Panel search fetches up to 25 matches and pages through them five at
+  a time (Prev/Next buttons, page indicator in the picker).
 - Sticky panel: one canonical panel per server (reposting replaces the old
   one). While the bot is in a voice channel, track changes and panel clicks
   repost it as the newest message; lyric/progress refreshes edit in place.
