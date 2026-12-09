@@ -23,7 +23,8 @@ commit SHA, so every release below corresponds to one pinned commit.
   on `main`, so they cannot drift from the metadata CI validates).
 - CodeQL security scanning for Python on PRs, `main`, and weekly: GitHub
   code-scanning alerts over the synced modules (local addition, not synced
-  from the fork).
+  from the fork). First run on the PR branch reported zero open alerts;
+  README gained the matching CodeQL status badge.
 
 ### Changed (synced from the in-core implementation)
 
