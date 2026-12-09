@@ -90,6 +90,11 @@ commit SHA, so every release below corresponds to one pinned commit.
   scraping) removed — track/episode links still map via oEmbed — and the
   plain-text full-lyrics dump removed (short synced panel window only;
   `/music lyrics` reports when no timed version exists).
+- Local performance pass (not synced from the fork): panel refreshes now
+  read the player snapshot once and share it across control sync, status
+  lines, and the banner thumbnail (previously three reads per edit, four
+  for More-view actions), and the player drops two unused lyric-parser
+  imports.
 
 ## [0.1.0] - 2026-12-09
 
