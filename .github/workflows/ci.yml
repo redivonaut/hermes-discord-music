@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Guardrails only. These modules are copied verbatim from the music-youtube
+# fork, so the checks must never reformat or rewrite source.
+jobs:
+  static:
+    name: Static checks (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install check tools
+        run: python -m pip install --quiet "ruff>=0.6" "pyyaml>=6"
+      - name: Byte-compile modules
+        run: python -m compileall -q .
+      - name: Lint (rules configured in pyproject.toml)
+        run: ruff check .
+      - name: Plugin manifest / metadata consistency
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import tomllib
+          import yaml
+
+          project = tomllib.loads(Path("pyproject.toml").read_text(encoding="utf-8"))["project"]
+          manifest = yaml.safe_load(Path("plugin.yaml").read_text(encoding="utf-8"))
+
+          for key in ("name", "version", "description", "author", "requires_hermes"):
+              assert manifest.get(key), f"plugin.yaml missing {key}"
+          assert manifest["version"] == project["version"], (
+              f"version drift: plugin.yaml={manifest['version']} "
+              f"pyproject.toml={project['version']}"
+          )
+          assert project["requires-python"].startswith(">="), (
+              "requires-python must declare a floor"
+          )
+          for key in ("provides_tools", "provides_hooks"):
+              assert isinstance(manifest.get(key, []), list), f"{key} must be a list"
+          print(f"manifest OK: {manifest['name']} v{manifest['version']}")
+          PY

@@ -16,6 +16,16 @@ hermes plugins validate . --install-deps
 
 `register()` is intentionally inert until the seam exists, so validation
 (probe runs `register()` in isolation) is the main local check here.
+
+### CI
+
+`.github/workflows/ci.yml` runs on every PR and push to `main`: byte-compile
+all modules, a conservative `ruff check` (E4/E7/E9/F; no formatter and no
+style rewrites, since these files are synced verbatim), and a
+`plugin.yaml`/`pyproject.toml` metadata drift check, on Python 3.11 and 3.13.
+`hermes plugins validate` comes from the app-bundled CLI and is not in the
+PyPI CLI, so that check stays a local step (see step 4 below).
+
 Behavioural changes are made and tested in the fork checkout:
 
 ```
