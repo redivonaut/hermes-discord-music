@@ -40,6 +40,9 @@ gateway:
     error_bad_volume: Use a volume from 0 to 100.
     lyrics_header: 🎤 Lyrics — **{title}**
     lyrics_truncated: …(truncated)
+    lyrics_sync_on: 🎤 Synced lyrics on — follow along in the panel.
+    lyrics_sync_on_panel: 🎤 Synced lyrics on — follow along in the panel above.
+    lyrics_sync_off: 🎤 Synced lyrics off.
     stats_total: 📊 {count} track play(s) in this server.
     stats_plays: ' ({count} plays)'
     stats_requester: '🎧 {name}: {count} requested'
@@ -147,7 +150,7 @@ platform:
         choice_leave: leave — stop and disconnect
     music_panel:
       title: 🎵 Music
-      idle: Nothing playing — press **Play a link** and paste a music link, or **Search**
+      idle: Nothing playing — press **Play link** and paste a music link, or **Search**
         by name.
       volume_line: '🔊 Volume: {percent}%'
       unauthorized: You're not on this bot's allowlist, so I can't run music controls.
@@ -172,3 +175,7 @@ platform:
       volume_label: Volume percent (0-100)
       sleep_modal_title: Sleep timer
       sleep_label: Minutes, 'track', or 'off'
+      more_title: ⚙️ More music controls
+      lyrics_sync_header: ♪ SYNCED LYRICS
+      lyrics_sync_loading: ♪ loading synced lyrics…
+      lyrics_sync_unavailable: ♪ no synced lyrics for this track

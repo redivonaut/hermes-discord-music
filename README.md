@@ -24,14 +24,19 @@ out that branch in a Hermes git install).
 - Per-server queue (50 tracks) with play-next, move/remove/clear/shuffle,
   loop track/queue, previous/undo-skip
 - Persistent button panel: add (link/search/play-next/queue/volume modal),
-  transport (previous/pause/resume/skip/lyrics), seek (restart/±10s/undo/
-  sleep modal), queue modes (loop/shuffle/autoplay/preset), system
-  (stats/clear/stop/leave) — titles are clickable, with thumbnails
+  transport (previous/pause–resume toggle/skip/lyrics/sleep), seek
+  (−10s/+10s/undo) plus an ephemeral **More** panel (restart, queue modes
+  loop/shuffle/autoplay/preset, stats/clear/stop/leave) — titles are
+  clickable, with a full-width artwork banner and a monospace radio-tuner
+  readout (progress needle, synced lyrics, VOL/PRESET/AUTOPLAY state)
 - Seek (`1:30`, `+10`), forward/rewind, restart, sleep timer
 - Radio autoplay: related tracks keep playing when the queue drains
 - Audio presets (bass / night / vocal) on a loudness-normalized chain;
   cached replays use measured linear normalization
-- `/music lyrics` (captions, then LRCLIB), `/music stats`, recently played
+- Synced lyrics in the panel embed (timed lines from LRCLIB synced lyrics
+  or captions, current line highlighted; `/music lyrics [off]` toggles,
+  plain-text fallback when no timed version exists), `/music stats`,
+  recently played
 - Download cache (bounded, LRU) for instant replays; next-track stream
   prefetch for gapless-ish transitions
 - Queue, volume, loop, autoplay/preset settings, and stats persist per
