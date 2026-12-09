@@ -1,0 +1,174 @@
+# discord-music plugin strings (extracted from hermes-agent locales/en.yaml).
+gateway:
+  music:
+    unsupported: Music playback is only available in Discord voice channels.
+    usage: 'Usage: `/music <music link>` or `/music <search terms>` to play, `/music
+      panel` for buttons, `/music play|next <url|terms>|search <terms>|skip|pause|resume|back|restart|seek
+      <pos|+/-secs>|forward|rewind|undo|sleep|autoplay|preset <off|bass|night|vocal>|lyrics|stats|recent|stop|queue|now|leave|loop|shuffle|remove
+      <n>|move <from> <to>|clear`, `/music volume <0-100>`.'
+    playing: ▶️ Playing **{title}**
+    queued: 'Queued #{position}: **{title}**'
+    play_next: '⏭ Up next: **{title}**'
+    moved: 'Moved **{title}** from #{from_position} to #{to_position}.'
+    search_header: '🔍 Matches for **{query}**:'
+    search_hint: Play the top match with `/music play <search terms>`.
+    announce_now_playing: Now playing {title}.
+    announce_now_playing_by: Now playing {title}, requested by {name}.
+    playlist_more: ' (and {count} more tracks queued)'
+    skipped: ⏭ Skipped **{title}**
+    back_playing: ⏮ Playing **{title}**
+    restarted: 🔄 Restarted **{title}**
+    undo_skip: ↩️ Back to **{title}** (skip undone)
+    seeked: ⏩ **{title}** at {position}
+    sleep_set: 💤 Sleep timer set — stops in {duration}.
+    sleep_after_track_set: 💤 Music will stop after the current track.
+    sleep_off: 💤 Sleep timer off.
+    sleep_status_in: '💤 Sleep timer: stops in {duration}.'
+    sleep_status_after: '💤 Sleep timer: stops after this track.'
+    sleep_status_off: 💤 Sleep timer is off.
+    autoplay_on: 📻 Autoplay on — related tracks will keep playing when the queue ends.
+    autoplay_off: 📻 Autoplay off.
+    autoplay_status_on: 📻 Autoplay is on.
+    autoplay_status_off: 📻 Autoplay is off.
+    error_bad_autoplay: Use `/music autoplay on`, `/music autoplay off`, or bare `/music
+      autoplay` to toggle.
+    preset_set: 🎚 Audio preset set to **{preset}**.
+    preset_status: '🎚 Audio preset: {preset}'
+    preset_status_now: 🎚 Audio preset is **{preset}** (off, bass, night, vocal).
+    error_bad_preset: Preset must be off, bass, night, or vocal — e.g. `/music preset
+      bass`.
+    error_bad_volume: Use a volume from 0 to 100.
+    lyrics_header: 🎤 Lyrics — **{title}**
+    lyrics_truncated: …(truncated)
+    stats_total: 📊 {count} track play(s) in this server.
+    stats_plays: ' ({count} plays)'
+    stats_requester: '🎧 {name}: {count} requested'
+    stats_recent_header: '🕘 Recently played:'
+    stats_no_recent: Nothing has played yet — recent tracks will show up here.
+    queue_eta: 🏁 Queue finishes in ~{eta}
+    paused: ⏸ Paused **{title}**
+    resumed: ▶️ Resumed **{title}**
+    already_paused: '**{title}** is already paused.'
+    already_playing: '**{title}** is already playing.'
+    stopped: ⏹ Stopped playback ({count} track(s) cleared).
+    volume_set: 🔊 Music volume set to {percent}%.
+    idle: Nothing is playing. Use `/music <music link or search terms>` to start.
+    now_playing: ▶️ **{title}**
+    paused_suffix: ' (paused)'
+    progress_suffix: ' ({position} / {duration}, {remaining} left)'
+    queue_line: '{position}. {title}'
+    requested_by: ' (requested by {name})'
+    loop_status: '🔁 Loop: {mode}'
+    loop_off: 🔁 Loop is off.
+    loop_track: 🔁 Looping the current track.
+    loop_queue: 🔁 Looping the queue.
+    shuffled: 🔀 Shuffled {count} queued track(s).
+    removed: 'Removed #{position}: **{title}**'
+    cleared_queue: 🧹 Cleared {count} queued track(s).
+    last_skipped: '⚠️ Last skipped: **{title}** (couldn''t load it).'
+    skipped_notice: ⚠️ Skipped **{title}** — couldn't load it.
+    more_tracks: …and {count} more
+    queue_empty: The queue is empty.
+    error_not_youtube: That link source isn't supported — paste a YouTube, SoundCloud,
+      Bandcamp, or Spotify link (or a direct media file), or search by name instead
+      (e.g. `/music never gonna give you up`).
+    error_unsupported_url: That link source isn't supported — paste a YouTube, SoundCloud,
+      Bandcamp, or Spotify link (or a direct media file), or search by name instead
+      (e.g. `/music never gonna give you up`).
+    error_bad_url: I couldn't read that link. Paste a full music link (YouTube, SoundCloud,
+      Bandcamp, Spotify, or a direct media file).
+    error_no_results: No matches found for that search.
+    error_extract_failed: Couldn't load that track (it may be private, region-locked,
+      or removed).
+    error_yt_dlp_missing: YouTube support isn't installed yet. Run `hermes pm install
+      --extra discord` on the host, then restart the gateway.
+    error_queue_full: The music queue is full (50 tracks).
+    error_nothing_playing: Nothing is playing right now.
+    error_no_mixer: The voice mixer isn't running — join the voice channel with /voice
+      join first.
+    error_ffmpeg_missing: ffmpeg wasn't found on the host, so music can't play.
+    error_not_connected: I'm not in a voice channel. Join one, then try again.
+    error_numpy_missing: Music needs `numpy`, which isn't installed in the gateway's
+      environment. Run `hermes pm install --extra discord` on the host, then restart
+      the gateway.
+    error_not_in_voice: Join a voice channel first, then press Play.
+    error_join_failed: Couldn't join that voice channel — check the bot's Connect
+      + Speak permissions.
+    error_panel_failed: Couldn't post the music panel here — check the bot can send
+      messages in this channel.
+    error_invalid_position: That queue position doesn't exist — use `/music queue`
+      to see the current positions (the playing track can't be removed, use `/music
+      skip`).
+    error_bad_loop_mode: Loop mode must be track, queue, or off. `/music loop` with
+      no argument cycles them.
+    error_no_previous: No previous track to go back to.
+    error_nothing_to_undo: There's no recent skip to undo.
+    error_bad_seek: Use `/music seek 1:30`, `/music seek +10`, or `/music seek -10`.
+    error_bad_sleep: Use `/music sleep 30` (minutes), `/music sleep track`, or `/music
+      sleep off`.
+    panel_sent: 🎛 Music panel posted above — use its buttons to control playback.
+    error_generic: Music playback failed unexpectedly.
+platform:
+  discord:
+    command:
+      music:
+        description: Play music audio in voice chat
+        arg_action: play, search, next, skip, pause, resume, back, restart, seek,
+          undo, sleep, autoplay, preset, lyrics, stop, queue, now, loop, shuffle,
+          remove, move, clear, volume, leave — or empty with a link below
+        arg_url: Music link or search terms (play/next/search), volume 0-100 (volume),
+          queue position (remove), from-to positions (move), track/queue/off (loop),
+          position or +/-seconds (seek), minutes/track/off (sleep), on/off (autoplay),
+          or off/bass/night/vocal (preset)
+        choice_panel: panel — open the music button panel
+        choice_play: play — play a music link or search terms
+        choice_search: search — list YouTube matches for search terms
+        choice_skip: skip — skip the current track
+        choice_pause: pause — pause playback
+        choice_resume: resume — resume playback
+        choice_stop: stop — stop and clear the queue
+        choice_queue: queue — show what's queued
+        choice_now: now — show the current track (with progress)
+        choice_back: back — play the previous track
+        choice_restart: restart — restart the current track
+        choice_seek: seek — jump to a position (url = 1:30 or +10/-10)
+        choice_undo: undo — undo the last skip
+        choice_sleep: sleep — sleep timer (url = minutes, track, or off)
+        choice_autoplay: autoplay — keep related music playing (url = on/off)
+        choice_preset: preset — audio preset (url = off/bass/night/vocal)
+        choice_lyrics: lyrics — show lyrics for the current track
+        choice_next: next — play a link or search terms next
+        choice_loop: loop — loop track/queue/off (empty cycles)
+        choice_shuffle: shuffle — shuffle the queue
+        choice_remove: remove — remove a queued track by position
+        choice_move: move — move a queued track (url = 'from to')
+        choice_clear: clear — clear queued tracks (keeps current)
+        choice_volume: volume — set volume (url = 0-100)
+        choice_leave: leave — stop and disconnect
+    music_panel:
+      title: 🎵 Music
+      idle: Nothing playing — press **Play a link** and paste a music link, or **Search**
+        by name.
+      volume_line: '🔊 Volume: {percent}%'
+      unauthorized: You're not on this bot's allowlist, so I can't run music controls.
+      guild_only: The music panel only works in a Discord server.
+      left: ⏹ Stopped and left the voice channel.
+      url_modal_title: Play a music link
+      next_modal_title: Play a music link next
+      url_label: Music link (YouTube, SoundCloud, Bandcamp…)
+      search_modal_title: Search YouTube
+      search_label: Song name or keywords
+      search_placeholder: Pick a match…
+      search_pick: '🔍 Pick a track to play:'
+      loop_line: '🔁 Loop: {mode}'
+      progress_line: ⏱ {position} / {duration} · {remaining} left
+      queue_eta_line: 🏁 Queue finishes in ~{eta}
+      sleep_in_line: '💤 Sleep timer: stops in {duration}'
+      sleep_after_track_line: '💤 Sleep timer: stops after this track'
+      last_skipped_line: '⚠️ Last skipped: **{title}** ({reason})'
+      autoplay_line: 📻 Autoplay on
+      preset_line: '🎚 Preset: {preset}'
+      volume_modal_title: Set volume
+      volume_label: Volume percent (0-100)
+      sleep_modal_title: Sleep timer
+      sleep_label: Minutes, 'track', or 'off'
