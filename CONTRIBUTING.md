@@ -25,6 +25,9 @@ style rewrites, since these files are synced verbatim), and a
 `plugin.yaml`/`pyproject.toml` metadata drift check, on Python 3.11 and 3.13.
 `hermes plugins validate` comes from the app-bundled CLI and is not in the
 PyPI CLI, so that check stays a local step (see step 4 below).
+`codeql.yml` additionally runs GitHub CodeQL security analysis (Python) on
+the same triggers plus a weekly schedule; findings appear as code-scanning
+alerts in the Security tab.
 
 Behavioural changes are made and tested in the fork checkout:
 

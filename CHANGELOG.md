@@ -21,6 +21,9 @@ commit SHA, so every release below corresponds to one pinned commit.
 - README badges for CI status, license, version, Python floor, and Hermes
   Agent platform (docs only; the version/Python badges read `pyproject.toml`
   on `main`, so they cannot drift from the metadata CI validates).
+- CodeQL security scanning for Python on PRs, `main`, and weekly: GitHub
+  code-scanning alerts over the synced modules (local addition, not synced
+  from the fork).
 
 ### Changed (synced from the in-core implementation)
 
