@@ -31,8 +31,8 @@ private server details are needed — and please don't send any.
   (redirect/DNS-rebinding races remain a residual risk at validation
   time); private-network (RFC1918) media links are allowed, so only
   enable the bot in servers you trust.
-- The download cache is **off by default**; when enabled it stores audio
-  files and loudnorm sidecars under `<HERMES_HOME>/discord-music/cache/`.
+- Playback is **stream-only**: no audio files are downloaded or retained
+  on disk (only state JSON and `panels.json` are written).
 - Per-guild state (queue, settings, stats) is JSON under
   `<HERMES_HOME>/discord-music/<guild_id>.json`.
 - The plugin handles no Discord tokens or API keys of its own and sends

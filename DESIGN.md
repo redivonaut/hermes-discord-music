@@ -16,8 +16,8 @@ of it added new seam surface:
 - Synced lyrics (timed LRCLIB/caption lines loaded per track) and the
   periodic progress tick both ride the existing player→adapter
   state-change hook for panel refreshes; no new callback surface needed.
-- The download cache is now **opt-in** (`music_cache_enabled` defaults to
-  `false`): declare that default in `config_schema` (item 6).
+- The download cache was **removed entirely** (stream-only playback; no
+  cache config key, no on-disk audio copies).
 - Producer restarts reuse the resolved stream URL (`_stream_cache`) —
   internal to `music_player.py`, no touchpoint change.
 - The pure lyrics parsers moved to a sibling `music_lyrics.py` and URL
@@ -41,7 +41,7 @@ of it added new seam surface:
 | Native `/music` spec in adapter `_SLASH_SPECS` | Declare app-command choices for a plugin-registered command |
 | `_update_music_now_playing_display` (presence + VC status) in adapter | Presence/channel-status helpers, or documented client access |
 | `_announce_music_track` (TTS over mixer) in adapter | Speech-over-music helper (mixer `play_speech` + ducking), or documented mixer access |
-| `voice_fx` config keys (`music_gain`, `music_cache_enabled`, …) in adapter config | Plugin `config_schema` keys read via scoped config |
+| `voice_fx` config keys (`music_gain`, …) in adapter config | Plugin `config_schema` keys read via scoped config |
 | `locales/en.yaml` `gateway.music.*`, `platform.discord.*` | Plugin locales via `provides_locales` / `ctx.register_locale_dir` |
 | `voice_mixer.py` music slot in bundled adapter | **Stays in core** behind the seam — the plugin should not ship its own mixer copy |
 
@@ -60,9 +60,8 @@ of it added new seam surface:
    the plugin, constructed per guild by the seam.
 5. Locales — ship `locales/en.yaml` from this repo (already extracted);
    declare `provides_locales` in `plugin.yaml`.
-6. Config — declare `music_gain`, `music_cache_enabled` (default
-   `false`), `music_announce_enabled`, `music_display_enabled` in
-   `config_schema`.
+6. Config — declare `music_gain`, `music_announce_enabled`,
+   `music_display_enabled` in `config_schema`.
 7. Dependencies — `pyproject.toml` already declares bounded
    discord.py / yt-dlp / numpy.
 8. Validate: `hermes plugins validate . --install-deps` clean, capabilities

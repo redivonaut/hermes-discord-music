@@ -86,16 +86,14 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
 - Seek (`1:30`, `+10`), forward/rewind, restart, sleep timer
 - Radio autoplay: related tracks keep playing when the queue drains
 - Audio presets (bass / night / vocal / studio) on a loudness-normalized
-  chain; cached replays use measured linear normalization
+  chain
 - Duplicate blocking toggle (`/music duplicates`, Dupes button) and
   `/music recommend` (queue most-played tracks not heard this session)
 - Synced lyrics in the panel embed (timed lines from LRCLIB synced lyrics
-  or captions, current line highlighted; `/music lyrics [off]` toggles,
-  plain-text fallback when no timed version exists), `/music stats`,
-  recently played
-- Optional download cache (**off by default** — no audio copies are written
-  unless you opt in; bounded, LRU) for instant replays; next-track stream
-  prefetch for gapless-ish transitions
+  or captions, current line highlighted; `/music lyrics [off]` toggles),
+  `/music stats`, recently played
+- Stream-only playback (no audio is downloaded to disk); next-track stream
+  prefetch (in memory) for gapless-ish transitions
 - Queue, volume, loop, autoplay/preset settings, and stats persist per
   server across restarts; spoken "Now playing …" announcements and
   presence/voice-channel status follow the current track
@@ -110,10 +108,10 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
   current track**, jumping ahead of everything already queued.
 - `/music search <terms>` — lists the top matches to pick from.
 - Sources: YouTube (incl. playlists), SoundCloud tracks/sets, Bandcamp
-  track/album pages, Spotify links, and direct media-file URLs
-  (mp3/flac/opus/…). Spotify tracks/albums/playlists are mapped to
-  YouTube matches by title (oEmbed + embed metadata), so the matched
-  recording can differ from Spotify's original.
+  track/album pages, Spotify track/episode links, and direct media-file
+  URLs (mp3/flac/opus/…). Spotify tracks/episodes are mapped to YouTube
+  matches by title (oEmbed metadata), so the matched recording can differ
+  from Spotify's original; Spotify album/playlist links are unsupported.
 - **Skip ≠ Play next**: Play next *adds* a track to the front of the
   queue (current track keeps playing); Skip *ends* the current track
   immediately and advances. Play next + Skip jumps straight to your pick.
@@ -141,7 +139,7 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
 | `/music autoplay [on\|off]` (`radio` alias) | Radio: keep related tracks playing |
 | `/music duplicates [on\|off]` | Block queueing URLs already playing/queued |
 | `/music recommend [n]` | Queue up to *n* (default 5) most-played tracks not heard this session |
-| `/music lyrics [off]` | Toggle synced panel lyrics (plain-text fallback, see below) |
+| `/music lyrics [off]` | Toggle synced panel lyrics (see below) |
 | `/music stats`, `/music recent` | Listening stats / recently played |
 | `/music stop` | Stop playback and clear the queue (bot stays in VC) |
 | `/music leave` | Stop and disconnect from voice |
@@ -190,20 +188,20 @@ the panel embed instead of dumping full lyrics into the channel. Timed
 lines come from LRCLIB's synced lyrics first, then the track's timed
 captions; they load in the background when a track starts, and the current
 line is marked ▶ as playback reaches it. The setting persists per server.
-Tracks without a timed version show a short note in the panel; for those,
-`/music lyrics` falls back to printing plain lyrics (captions, then
-LRCLIB). `/music lyrics off` turns sync back off.
+Tracks without a timed version show a short note in the panel, and
+`/music lyrics` reports that no timed lyrics are available (there is
+intentionally no plain-text full-lyrics dump). `/music lyrics off` turns
+sync back off.
 
 ### Presets, seeking, and latency
 
 Changing a preset (or seeking) restarts the ffmpeg producer at the current
-position — there is no live filter swap. On cached tracks this is
-near-instant; on long network streams deep into the track it can mean
+position, reusing the already-resolved stream URL — there is no live
+filter swap. On long network streams deep into the track this can mean
 several seconds of silence while the new producer seeks (measured ~9s at
 30 minutes into a 12-hour stream). That pause is the seek, not a freeze —
-audio resumes on its own. With the optional cache enabled, tracks ≤1h are
-downloaded to the cache in the background and replay from disk; without it
-(the default), every play streams.
+audio resumes on its own. Playback is stream-only: every play streams, and
+nothing is downloaded to disk.
 
 ### Persistence and data locations
 
@@ -214,9 +212,8 @@ Per server, persisted under `<HERMES_HOME>/discord-music/`:
   synced-lyrics and duplicate-blocking settings, and listening stats.
 - `panels.json` — the canonical panel message location per server (channel +
   message id), so the sticky panel survives gateway restarts.
-- `cache/` — only when the cache is enabled: downloaded audio (bounded:
-  300 MB / 150 files, LRU-evicted; tracks over 1h are streamed, not cached)
-  plus measured-loudnorm sidecars.
+
+No audio files are stored: playback is stream-only.
 
 Nothing here auto-resumes audio after a gateway restart: press Resume (or
 play something) to start again. If the last human leaves the voice channel,
@@ -230,7 +227,6 @@ config:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `discord.voice_fx.music_gain` | `0.9` | Initial playback volume (0.0–1.0); `/music volume` overrides per server |
-| `discord.voice_fx.music_cache_enabled` | `false` | Opt-in download cache: no audio copies are written to disk unless set `true` |
 | `discord.voice_fx.music_announce_enabled` | `true` | Set `false` to stop spoken “Now playing …” announcements |
 | `discord.voice_fx.music_display_enabled` | `true` | Set `false` to stop bot presence / voice-channel status updates (also avoids needing Manage Channels) |
 
@@ -252,13 +248,13 @@ instance's configured TTS provider for spoken announcements.
   channel first. Panel playback buttons also disable while idle, by design.
 - **Preset change / seek takes seconds of silence** — normal on long
   streams (see [Presets, seeking, and
-  latency](#presets-seeking-and-latency)). Cached tracks restart instantly.
+  latency](#presets-seeking-and-latency)).
 - **A panel button does nothing after updating** — the old panel message
   still has the previous layout. Post a fresh one with `/music panel`
   (new-layout panels also fix themselves on their next refresh).
 - **No synced lyrics for a track** — that track has no timed lyrics in
-  LRCLIB or timed captions. The panel says so; `/music lyrics` prints the
-  plain-text version as a fallback.
+  LRCLIB or timed captions. The panel says so, and `/music lyrics`
+  reports no timed lyrics are available (no plain-text dump by design).
 - **`duplicate_track` errors** — duplicate blocking is on. Turn it off with
   `/music duplicates off` (or the Dupes toggle in More) to allow repeats.
 - **`queue_full`** — the queue holds 50 tracks (current included).
@@ -276,19 +272,17 @@ instance's configured TTS provider for spoken announcements.
 What reviewers (and users) should know before installing, per catalog Rule 13:
 
 - **Network calls** to third-party services via yt-dlp (YouTube, SoundCloud,
-  Bandcamp), Spotify's oEmbed/embed endpoints (track-title mapping only),
-  and LRCLIB (lyrics lookup, including synced lyrics). No credentials are
-  sent anywhere.
+  Bandcamp), Spotify's oEmbed endpoint (track-title mapping only), and
+  LRCLIB (synced-lyrics lookup). No credentials are sent anywhere.
 - **Subprocesses**: `ffmpeg` decodes audio; user-supplied URLs are passed as
   ffmpeg/yt-dlp inputs. `yt-dlp`, `discord.py`, and `numpy` are declared
   dependencies with bounded versions.
-- **Disk writes**: per-guild state JSON under the profile home's
-  `discord-music/` directory, plus — only if you opt in via
-  `music_cache_enabled: true` (off by default) — a bounded audio cache
-  (300 MB, LRU-evicted) alongside it.
-- **Background work**: a per-guild playback supervisor, stream prefetch,
-  cache-warming and timed-lyrics load tasks, and periodic panel refreshes
-  while music plays.
+- **Disk writes**: per-guild state JSON and the panel-location JSON under
+  the profile home's `discord-music/` directory. No audio files are
+  downloaded or retained.
+- **Background work**: a per-guild playback supervisor, stream-URL
+  prefetch, timed-lyrics load tasks, and periodic panel refreshes while
+  music plays.
 - **No telemetry, no ads, no credential access.** Spoken announcements use
   the instance's configured TTS provider.
 
@@ -304,8 +298,9 @@ material you own, have permission to play, that is public-domain or
 appropriately licensed, or whose playback is otherwise permitted by law
 and the relevant platform's terms — third-party platforms restrict
 downloading, automated access, and playback outside their official
-players/embeds, and you must check those yourself. The optional download
-cache is off by default. Rights holders: please contact the maintainer
+players/embeds, and you must check those yourself. Playback is
+stream-only; no audio copies are written to disk. Rights holders: please
+contact the maintainer
 via GitHub (see [SECURITY.md](SECURITY.md)); valid concerns will be
 reviewed promptly.
 
@@ -331,7 +326,7 @@ hermes plugins validate /path/to/this/repo --install-deps
 Layout:
 
 - `music_player.py` — extraction/queue/supervisor, providers, radio,
-  lyrics fetching, cache, presets, stats, recommendations
+  synced-lyrics fetching, presets, stats, recommendations
 - `music_lyrics.py` — pure LRC/VTT synced-lyrics parsers and the
   synced-window lookup (split out of the player to respect the 2,000-line
   file cap)

@@ -1,6 +1,6 @@
 name: discord-music
 version: "0.1.0"
-description: "Play music in Discord voice channels through the Hermes bot: per-server queue, persistent button panel, search, loop/shuffle, seek/back/undo, sleep timer, radio autoplay, audio presets, lyrics, listening stats, and an optional (off by default) download cache. Requires the upstream platform voice-extension seam (see DESIGN.md); until it lands the plugin loads inert."
+description: "Play music in Discord voice channels through the Hermes bot: per-server queue, persistent button panel, search, loop/shuffle, seek/back/undo, sleep timer, radio autoplay, audio presets, synced lyrics, and listening stats. Stream-only playback (no downloads). Requires the upstream platform voice-extension seam (see DESIGN.md); until it lands the plugin loads inert."
 author: "redivonaut"
 requires_hermes: ">=1.0.0"
 provides_hooks: []

@@ -41,9 +41,8 @@ commit SHA, so every release below corresponds to one pinned commit.
   preset cycle, with `hifi`/`reference` aliases.
 - Producer segment restarts (seek, preset change) reuse the resolved
   stream URL instead of re-extracting via yt-dlp, shortening the gap.
-- Download cache is now **off by default** (opt in with
-  `discord.voice_fx.music_cache_enabled: true`): no audio copies are
-  written to disk unless explicitly enabled.
+- Download cache **removed entirely**: playback is stream-only, no audio
+  copies are written to disk, and there is no cache config key.
 - Sticky panel: one canonical panel per server (reposting replaces the old
   one). While the bot is in a voice channel, track changes and panel clicks
   repost it as the newest message; lyric/progress refreshes edit in place.
@@ -61,6 +60,10 @@ commit SHA, so every release below corresponds to one pinned commit.
   actions/modals defer before slow work (no more expired-interaction
   errors on slow extractions); player segment resolution extracted;
   teardown close preserves the persisted queue.
+- Legal-posture removals: Spotify album/playlist expansion (embed-page
+  scraping) removed — track/episode links still map via oEmbed — and the
+  plain-text full-lyrics dump removed (short synced panel window only;
+  `/music lyrics` reports when no timed version exists).
 
 ## [0.1.0] - 2026-12-09
 
