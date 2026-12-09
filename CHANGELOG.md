@@ -48,6 +48,15 @@ commit SHA, so every release below corresponds to one pinned commit.
   so a refresh can no longer send a fresh panel while stranding the old
   one. Posting a fresh panel also sweeps orphaned panel posts left in
   the channel by earlier races.
+- Synced lyrics in the panel now show only the current line (previously
+  a header plus surrounding context lines).
+- Restart restore: paused state persists in the player state file, and
+  the panel toggle can start a restored queue. The bundled adapter
+  records the bot's voice channel on join (`voice-sessions.json`;
+  explicit/manual leaves clear it, gateway teardown keeps it) and, on
+  reconnect, rejoins, reattaches the panel to the restored state, and
+  auto-resumes when the session wasn't paused and someone is in the
+  channel.
 - Sticky panel: one canonical panel per server (reposting replaces the old
   one). While the bot is in a voice channel, track changes and panel clicks
   repost it as the newest message; lyric/progress refreshes edit in place.

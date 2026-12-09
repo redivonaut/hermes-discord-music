@@ -27,7 +27,12 @@ of it added new seam surface:
   send/delete — same client-access seam as row 5. A review pass hardened
   the SSRF host guard (all `inet_aton` spellings), deferred panel
   interactions before slow work, and made gateway teardown preserve the
-  persisted queue — all inside existing touchpoints.
+  persisted queue — all inside existing touchpoints. A later pass added
+  the same pattern for voice: an adapter-side `voice-sessions.json`
+  records the bot's VC on join (cleared on explicit/manual leave, kept on
+  teardown), and connect-time restore rejoins + resumes (gated on
+  unpaused + a human present) and reattaches the panel — the player-side
+  half is the persisted `paused` flag in the state file.
 
 ## Touchpoint mapping (today → needed public surface)
 
