@@ -18,6 +18,9 @@ commit SHA, so every release below corresponds to one pinned commit.
 - CI workflow for PRs and `main`: byte-compile, conservative ruff checks, and
   plugin metadata drift checks on Python 3.11 and 3.13 (local addition, not
   synced from the fork).
+- README badges for CI status, license, version, Python floor, and Hermes
+  Agent platform (docs only; the version/Python badges read `pyproject.toml`
+  on `main`, so they cannot drift from the metadata CI validates).
 
 ### Changed (synced from the in-core implementation)
 
