@@ -65,6 +65,10 @@ commit SHA, so every release below corresponds to one pinned commit.
   no longer sends a confirmation text message.
 - Panel search fetches up to 25 matches and pages through them five at
   a time (Prev/Next buttons, page indicator in the picker).
+- Rich presence expanded (bundled adapter): the bot's "Listening to"
+  activity now carries uploader details, requester state, track
+  artwork, bot avatar, and start/end timestamps (progress bar in the
+  Discord profile; omitted while paused).
 - Sticky panel: one canonical panel per server (reposting replaces the old
   one). While the bot is in a voice channel, track changes and panel clicks
   repost it as the newest message; lyric/progress refreshes edit in place.
