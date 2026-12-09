@@ -359,6 +359,7 @@ To sync this repo after changes there:
    commit, and push.
 
 Canonical tests for the feature live in the fork at
-`tests/gateway/test_discord_music.py` (run via `scripts/run_tests.sh`;
+`tests/gateway/test_discord_music.py` and
+`tests/gateway/test_discord_music_panel.py` (run via `scripts/run_tests.sh`;
 note the pre-existing `TestMusicCommand` fixture errors under the
 home-IO guard — handler logic there is verified by a standalone script).

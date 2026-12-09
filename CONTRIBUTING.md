@@ -21,6 +21,7 @@ Behavioural changes are made and tested in the fork checkout:
 ```
 # in a hermes-agent checkout on the music-youtube branch
 scripts/run_tests.sh tests/gateway/test_discord_music.py -k "not TestMusicCommand"
+scripts/run_tests.sh tests/gateway/test_discord_music_panel.py
 ```
 
 (`TestMusicCommand` has a pre-existing home-IO fixture error in the
