@@ -280,6 +280,19 @@ What reviewers (and users) should know before installing, per catalog Rule 13:
 - **No telemetry, no ads, no credential access.** Spoken announcements use
   the instance's configured TTS provider.
 
+## Support
+
+Bug reports and feature requests go to
+[GitHub Issues](https://github.com/redivonaut/hermes-discord-music/issues).
+For playback problems, please include: your Hermes version/commit, the
+source site (YouTube/SoundCloud/…), the exact error line if one was shown
+(e.g. `extract_failed`), and whether yt-dlp is up to date — that covers
+most extraction failures. Maintainer support is best-effort; security
+reports follow [SECURITY.md](SECURITY.md) instead of public issues.
+
+Only English strings ship right now (`locales/en.yaml`); translations are
+welcome via pull request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 ## Development
 
 ```

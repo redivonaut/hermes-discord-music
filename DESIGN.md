@@ -5,6 +5,22 @@ The working implementation currently lives as core patches (fork branch
 listed plugin from patching core at runtime, so extraction is blocked on a
 public seam. Upstream issue: https://github.com/NousResearch/hermes-agent/issues/166792
 
+## Since the scaffold
+
+The in-core implementation has moved on since the first extraction; none
+of it added new seam surface:
+
+- The panel split into a persistent 3-row main view plus an ephemeral
+  **More** view (`MusicMoreView`). The ephemeral view needs no persistent
+  registration and no seam — only the main view does (row 5 below).
+- Synced lyrics (timed LRCLIB/caption lines loaded per track) and the
+  periodic progress tick both ride the existing player→adapter
+  state-change hook for panel refreshes; no new callback surface needed.
+- The download cache is now **opt-in** (`music_cache_enabled` defaults to
+  `false`): declare that default in `config_schema` (item 6).
+- Producer restarts reuse the resolved stream URL (`_stream_cache`) —
+  internal to `music_player.py`, no touchpoint change.
+
 ## Touchpoint mapping (today → needed public surface)
 
 | Today (private/core) | Plugin needs (public) |
@@ -34,8 +50,9 @@ public seam. Upstream issue: https://github.com/NousResearch/hermes-agent/issues
    the plugin, constructed per guild by the seam.
 5. Locales — ship `locales/en.yaml` from this repo (already extracted);
    declare `provides_locales` in `plugin.yaml`.
-6. Config — declare `music_gain`, `music_cache_enabled`,
-   `music_announce_enabled`, `music_display_enabled` in `config_schema`.
+6. Config — declare `music_gain`, `music_cache_enabled` (default
+   `false`), `music_announce_enabled`, `music_display_enabled` in
+   `config_schema`.
 7. Dependencies — `pyproject.toml` already declares bounded
    discord.py / yt-dlp / numpy.
 8. Validate: `hermes plugins validate . --install-deps` clean, capabilities
