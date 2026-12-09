@@ -54,6 +54,13 @@ commit SHA, so every release below corresponds to one pinned commit.
   from `music_player.py` into `music_lyrics.py` (the player is back under
   the 2,000-line file cap), timed-lyric timestamps are cached for the
   poll loop, and the duplicated panel ok-reply formatting is shared.
+- Review hardening synced from the in-core implementation: URL
+  normalization moved to `music_sources.py` with the loopback/link-local
+  SSRF guard extended to `inet_aton` numeric spellings, IPv4-mapped IPv6,
+  embedded-IP wildcard-DNS names, and direct-media DNS results; panel
+  actions/modals defer before slow work (no more expired-interaction
+  errors on slow extractions); player segment resolution extracted;
+  teardown close preserves the persisted queue.
 
 ## [0.1.0] - 2026-12-09
 

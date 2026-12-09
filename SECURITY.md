@@ -25,8 +25,12 @@ private server details are needed — and please don't send any.
 
 - User-supplied URLs are passed to `yt-dlp`/`ffmpeg` as subprocess
   arguments (never through a shell). URL normalization rejects
-  loopback/link-local hosts; private-network (RFC1918) media links are
-  allowed, so only enable the bot in servers you trust.
+  loopback/link-local hosts in canonical and `inet_aton` numeric spellings
+  (decimal/hex/octal/short forms), IPv4-mapped IPv6, embedded-IP
+  wildcard-DNS names, and direct-media hosts resolving to such addresses
+  (redirect/DNS-rebinding races remain a residual risk at validation
+  time); private-network (RFC1918) media links are allowed, so only
+  enable the bot in servers you trust.
 - The download cache is **off by default**; when enabled it stores audio
   files and loudnorm sidecars under `<HERMES_HOME>/discord-music/cache/`.
 - Per-guild state (queue, settings, stats) is JSON under

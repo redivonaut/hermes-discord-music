@@ -31,13 +31,14 @@ under the canonical runner.)
 ## Syncing code from the fork
 
 1. Copy `plugins/platforms/discord/music_player.py`, `music_lyrics.py`,
-   and `music_panel.py` over verbatim (all three together: the player
-   imports its lyrics parsers from the sibling module).
+   `music_sources.py`, and `music_panel.py` over verbatim (all together:
+   the player imports its lyrics parsers and URL normalization from the
+   sibling modules).
 2. Re-extract the locale subset (`gateway.music`,
    `platform.discord.command.music`, `platform.discord.music_panel`) from
    the fork's `locales/en.yaml` into `locales/en.yaml` here.
 3. Add a `CHANGELOG.md` entry under **Unreleased**.
-4. Byte-compile all three modules, run `hermes plugins validate .`,
+4. Byte-compile all four modules, run `hermes plugins validate .`,
    commit, push.
 
 Adapter/gateway wiring is deliberately **not** synced yet — it is exactly

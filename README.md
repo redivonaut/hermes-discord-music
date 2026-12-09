@@ -317,6 +317,9 @@ Layout:
 - `music_lyrics.py` — pure LRC/VTT synced-lyrics parsers and the
   synced-window lookup (split out of the player to respect the 2,000-line
   file cap)
+- `music_sources.py` — source URL validation/normalization (incl. the
+  loopback/link-local SSRF guard in canonical and `inet_aton` numeric
+  spellings) and the playback error type
 - `music_panel.py` — persistent Discord panel view, More view, modals,
   radio-tuner embed rendering
 - `__init__.py` — plugin entry point (inert until the seam)
@@ -331,8 +334,9 @@ The working implementation lives on the `music-youtube` branch of
 To sync this repo after changes there:
 
 1. Copy `plugins/platforms/discord/music_player.py`, `music_lyrics.py`,
-   and `music_panel.py` over verbatim (the player imports its lyrics
-   parsers from the sibling module — all three must move together).
+   `music_sources.py`, and `music_panel.py` over verbatim (the player
+   imports its lyrics parsers and URL normalization from the sibling
+   modules — all four must move together).
 2. Re-extract the locale subset (`gateway.music`,
    `platform.discord.command.music`, `platform.discord.music_panel`)
    from `locales/en.yaml` into `locales/en.yaml` here.
