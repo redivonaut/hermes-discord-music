@@ -201,8 +201,9 @@ position — there is no live filter swap. On cached tracks this is
 near-instant; on long network streams deep into the track it can mean
 several seconds of silence while the new producer seeks (measured ~9s at
 30 minutes into a 12-hour stream). That pause is the seek, not a freeze —
-audio resumes on its own. Tracks ≤1h are downloaded to the cache in the
-background and replay from disk.
+audio resumes on its own. With the optional cache enabled, tracks ≤1h are
+downloaded to the cache in the background and replay from disk; without it
+(the default), every play streams.
 
 ### Persistence and data locations
 
@@ -290,6 +291,23 @@ What reviewers (and users) should know before installing, per catalog Rule 13:
   while music plays.
 - **No telemetry, no ads, no credential access.** Spoken announcements use
   the instance's configured TTS provider.
+
+### Use with content you have rights to
+
+This plugin is code only (MIT). It does not host, bundle, index, or
+distribute music, lyrics, or artwork, and is not affiliated with
+YouTube/Google, Discord, Spotify, SoundCloud, Bandcamp, or LRCLIB. The
+maintainer does not operate a public music service; the plugin runs only
+on an instance and Discord server you control, with content supplied by
+you. You are solely responsible for what you submit and play. Only use
+material you own, have permission to play, that is public-domain or
+appropriately licensed, or whose playback is otherwise permitted by law
+and the relevant platform's terms — third-party platforms restrict
+downloading, automated access, and playback outside their official
+players/embeds, and you must check those yourself. The optional download
+cache is off by default. Rights holders: please contact the maintainer
+via GitHub (see [SECURITY.md](SECURITY.md)); valid concerns will be
+reviewed promptly.
 
 ## Support
 

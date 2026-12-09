@@ -41,6 +41,15 @@ private server details are needed — and please don't send any.
 - Panel/gateway actions are gated by the Hermes instance's own Discord
   allowlist, same as slash commands.
 
+## Rights-holder inquiries
+
+This repository contains code only — no music, lyrics, or artwork is
+hosted here. If you are a rights holder with a concern about this
+project, please open a minimal GitHub issue (no infringing material
+attached) or use the private reporting path above. Valid concerns will
+be reviewed promptly and the relevant feature removed or altered as
+appropriate.
+
 ## Response
 
 This is a maintainer-run project with best-effort response times. Confirmed
