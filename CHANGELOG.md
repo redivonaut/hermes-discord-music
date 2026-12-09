@@ -43,6 +43,11 @@ commit SHA, so every release below corresponds to one pinned commit.
   stream URL instead of re-extracting via yt-dlp, shortening the gap.
 - Download cache **removed entirely**: playback is stream-only, no audio
   copies are written to disk, and there is no cache config key.
+- Panel repost spam fixed: all panel send/edit/delete operations are
+  serialized per server and reposts are shielded from task cancellation,
+  so a refresh can no longer send a fresh panel while stranding the old
+  one. Posting a fresh panel also sweeps orphaned panel posts left in
+  the channel by earlier races.
 - Sticky panel: one canonical panel per server (reposting replaces the old
   one). While the bot is in a voice channel, track changes and panel clicks
   repost it as the newest message; lyric/progress refreshes edit in place.
