@@ -162,7 +162,7 @@ platform:
         choice_volume: volume — set volume (url = 0-100)
         choice_leave: leave — stop and disconnect
     music_panel:
-      title: 🎵 Music
+      title: 🎧 Music Panel
       idle: Nothing playing — press **Play link** and paste a music link, or **Search**
         by name.
       volume_line: '🔊 Volume: {percent}%'

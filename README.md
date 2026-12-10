@@ -138,8 +138,8 @@ lives in its own files (see [Persistence](#persistence-and-data-locations)).
   behavior). Spoken "Now playing …" announcements (skipped when
   announcements are disabled, no mixer is live, Hermes is already speaking,
   or a looping track replays) and the bot's rich presence follow the
-  current track: cleaned title, uploader, requester, track artwork, bot
-  avatar, and start/end timestamps (omitted while paused); the voice
+  current track: cleaned title, uploader, track artwork, bot avatar,
+  and start/end timestamps (omitted while paused); the voice
   channel status line shows the title too
 
 ## Usage

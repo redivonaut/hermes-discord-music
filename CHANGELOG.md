@@ -56,6 +56,12 @@ commit SHA, so every release below corresponds to one pinned commit.
   now-playing block is a monospace radio-tuner code block (progress
   needle, lyric window, VOL/PRESET/AUTOPLAY/LOOP/SLEEP readout) under the
   clickable title.
+- Rich presence no longer shows the requester name (it is a public
+  profile surface); artwork/avatar assets are now sent as `mp:external`
+  media-proxy refs, which Discord clients actually resolve (bare image
+  URLs were silently dropped). The panel title and voice-channel status
+  line now share the 🎧 emoji ("🎧 Music Panel" / "🎧 {title}"; ⏸ while
+  paused).
 - Periodic progress-tick panel refreshes keep the tuner needle and
   elapsed time moving between track events.
 - Duplicate blocking (`/music duplicates`, Dupes toggle in More):
